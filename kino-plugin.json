@@ -1,0 +1,36 @@
+{
+  "id": "hentaila",
+  "name": "HentaiLA",
+  "version": "1.0.0",
+  "apiVersion": 14,
+  "entry": "plugin.js",
+  "description": "Anime y hentai en español desde hentaila.com",
+  "author": "community",
+  "homepage": "https://hentaila.com",
+  "category": "anime",
+  "hosts": [
+    "hentaila.com",
+    "www.hentaila.com",
+    "cdn.hentaila.com",
+    "cdn.dotanborito.net",
+    "voe.sx",
+    "loritrainingstate.com",
+    "ghbrisk.com",
+    "ryderjet.com",
+    "streamwish.to",
+    "vidhidepro.com",
+    "vidhidefast.com",
+    "www.yourupload.com",
+    "www.mp4upload.com"
+  ],
+  "capabilities": [
+    "search",
+    "home",
+    "browse",
+    "episodes",
+    "resolve"
+  ],
+  "browser": true,
+  "streamHosts": "any",
+  "color": "#F87171"
+}
