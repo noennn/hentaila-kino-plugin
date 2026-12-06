@@ -158,9 +158,11 @@ export async function episodes(ref) {
   const titleM = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || html.match(/<meta property="og:title" content="([^"]+)"/i);
   const posterM = html.match(/<meta property="og:image" content="([^"]+)"/i);
   const series = {
-    title: titleM ? clean(titleM[1]) : slug,
+    title: clean(titleM ? titleM[1] : slug).replace(/\s+Online.*$/i, "").trim() || slug,
     poster: posterM ? clean(posterM[1]) : undefined,
   };
+  const related = relationsFromData(html);
+  if (related.length) series.overview = "🔗 Relacionados: " + related.join(", ");
   const byNumber = new Map();
   const articles = html.match(/<article[^>]*>([\s\S]*?)<\/article>/gi) || [];
   for (const block of articles) {
@@ -182,6 +184,42 @@ export async function episodes(ref) {
     list.push({ season: 1, number: 1, ref: "/media/" + slug + "/1", title: "Episodio 1" });
   }
   return { series, episodes: list };
+}
+
+function relationsFromData(html) {
+  const out = [];
+  const seen = new Set();
+  const idx = html.indexOf("relations:[");
+  if (idx === -1) return out;
+  const slice = html.slice(idx, idx + 4000);
+  const end = slice.indexOf("]");
+  const inner = end >= 0 ? slice.slice(0, end) : slice;
+  const re = /(?:title|name):"([^"]+)"/g;
+  let m;
+  while ((m = re.exec(inner)) !== null) {
+    const name = clean(m[1]);
+    if (name && !seen.has(name)) {
+      seen.add(name);
+      out.push(name);
+    }
+    if (out.length >= 5) break;
+  }
+  return out;
+}
+
+export async function details(ref) {
+  const slug = slugFromRef(ref);
+  if (!slug) throw kino.error("unavailable", "no slug");
+  const html = await fetchText("/media/" + encodeURIComponent(slug));
+  const titleM = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || html.match(/<meta property="og:title" content="([^"]+)"/i);
+  const posterM = html.match(/<meta property="og:image" content="([^"]+)"/i);
+  const related = relationsFromData(html);
+  const out = {
+    title: clean(titleM ? titleM[1] : slug).replace(/\s+Online.*$/i, "").trim() || slug,
+    poster: posterM ? clean(posterM[1]) : undefined,
+  };
+  if (related.length) out.overview = "🔗 Relacionados: " + related.join(", ");
+  return out;
 }
 
 function parseEmbeds(html) {
