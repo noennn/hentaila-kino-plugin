@@ -1,7 +1,7 @@
 {
   "id": "hentaila",
   "name": "HentaiLA",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "apiVersion": 14,
   "entry": "plugin.js",
   "description": "Anime y hentai en español desde hentaila.com",

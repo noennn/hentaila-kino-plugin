@@ -162,7 +162,10 @@ export async function episodes(ref) {
     poster: posterM ? clean(posterM[1]) : undefined,
   };
   const related = relationsFromData(html);
-  if (related.length) series.overview = "🔗 Relacionados: " + related.join(", ");
+  if (related.length) {
+    series.overview = "🔗 Relacionados: " + related.join(", ");
+    series.title += " 🔗 " + related[0];
+  }
   const byNumber = new Map();
   const articles = html.match(/<article[^>]*>([\s\S]*?)<\/article>/gi) || [];
   for (const block of articles) {
@@ -214,8 +217,9 @@ export async function details(ref) {
   const titleM = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || html.match(/<meta property="og:title" content="([^"]+)"/i);
   const posterM = html.match(/<meta property="og:image" content="([^"]+)"/i);
   const related = relationsFromData(html);
+  const baseTitle = clean(titleM ? titleM[1] : slug).replace(/\s+Online.*$/i, "").trim() || slug;
   const out = {
-    title: clean(titleM ? titleM[1] : slug).replace(/\s+Online.*$/i, "").trim() || slug,
+    title: baseTitle + (related.length ? " 🔗 " + related[0] : ""),
     poster: posterM ? clean(posterM[1]) : undefined,
   };
   if (related.length) out.overview = "🔗 Relacionados: " + related.join(", ");
