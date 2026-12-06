@@ -165,7 +165,6 @@ export async function episodes(ref) {
   const related = relationsFromData(html);
   if (related.length) {
     series.overview = "🔗 Relacionados: " + related.join(", ");
-    series.title += " 🔗 " + related[0];
   }
   const byNumber = new Map();
   const articles = html.match(/<article[^>]*>([\s\S]*?)<\/article>/gi) || [];
@@ -288,7 +287,7 @@ export async function details(ref) {
   const related = relationsFromData(html);
   const baseTitle = clean(titleM ? titleM[1] : slug).replace(/\s+Online.*$/i, "").trim() || slug;
   const out = {
-    title: baseTitle + (related.length ? " 🔗 " + related[0] : ""),
+    title: baseTitle,
     poster: posterM ? clean(posterM[1]) : undefined,
   };
   if (related.length) out.overview = "🔗 Relacionados: " + related.join(", ");
