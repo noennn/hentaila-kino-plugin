@@ -1,7 +1,7 @@
 {
   "id": "hentaila",
   "name": "HentaiLA",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "apiVersion": 14,
   "entry": "plugin.js",
   "description": "Anime y hentai en español desde hentaila.com",
@@ -28,8 +28,12 @@
     "home",
     "browse",
     "episodes",
-    "resolve"
+    "resolve",
+    "screen"
   ],
+  "screen": {
+    "label": "Ficha"
+  },
   "browser": true,
   "streamHosts": "any",
   "color": "#F87171"

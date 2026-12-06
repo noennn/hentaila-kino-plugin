@@ -94,6 +94,7 @@ function parseCards(html) {
     const imgM = coverM || block.match(/<img[^>]+src="([^"]+)"/i);
     const item = { id: slug, ref: "/media/" + slug, title, kind: "series" };
     if (imgM) item.poster = clean(imgM[1]);
+    item.open = { screen: { route: "media", args: { slug } } };
     out.push(item);
   }
   return out;
@@ -208,6 +209,74 @@ function relationsFromData(html) {
     if (out.length >= 5) break;
   }
   return out;
+}
+
+function relatedItemsFromHtml(html, ownSlug) {
+  const out = [];
+  const seen = new Set();
+  const re = /<a href="\/media\/([^"/]+)"[^>]*>([\s\S]*?)<\/a>/gi;
+  let m;
+  while ((m = re.exec(html)) !== null) {
+    const slug = m[1];
+    if (!slug || slug === ownSlug || seen.has(slug)) continue;
+    seen.add(slug);
+    const inner = m[2] || "";
+    const altM = inner.match(/alt="([^"]+)"/i);
+    const name = clean(inner) || (altM ? clean(altM[1]) : "") || slug;
+    const imgM = inner.match(/src="([^"]+)"/i);
+    out.push({ slug, name, poster: imgM ? clean(imgM[1]) : "" });
+    if (out.length >= 8) break;
+  }
+  return out;
+}
+
+export async function screen({ route, args } = {}) {
+  const p = (route && route.params) || {};
+  const slug =
+    p.slug || p.ref ||
+    (p.args && (p.args.slug || p.args.ref)) ||
+    (args && (args.slug || args.ref)) ||
+    ((route && route.args && (route.args.slug || route.args.ref)) || "");
+  const html = await fetchText("/media/" + encodeURIComponent(slug));
+  const titleM = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || html.match(/<meta property="og:title" content="([^"]+)"/i);
+  const posterM = html.match(/<meta property="og:image" content="([^"]+)"/i);
+  const baseTitle = clean(titleM ? titleM[1] : slug).replace(/\s+Online.*$/i, "").trim() || slug;
+  const children = [{ type: "Text", text: baseTitle, style: "h1" }];
+  if (posterM) children.push({ type: "Image", url: clean(posterM[1]), width: 200, height: 320, borderRadius: "small" });
+  children.push({
+    type: "Button",
+    label: "▶ Ver episodios",
+    variant: "primary",
+    onTap: { go: { title: { ref: slug, kind: "series", id: slug, title: baseTitle } } },
+  });
+  const related = relatedItemsFromHtml(html, slug);
+  const railItems = [];
+  for (const rel of related.slice(0, 4)) {
+    let poster = rel.poster || "";
+    if (!poster) {
+      try {
+        const rh = await fetchText("/media/" + encodeURIComponent(rel.slug));
+        const pm = rh.match(/<meta property="og:image" content="([^"]+)"/i);
+        if (pm) poster = clean(pm[1]);
+      } catch (e) {}
+    }
+    railItems.push({
+      id: rel.slug,
+      ref: rel.slug,
+      title: rel.name,
+      kind: "series",
+      poster: poster || undefined,
+      open: { screen: { route: "media", args: { slug: rel.slug } } },
+    });
+  }
+  if (railItems.length) {
+    children.push({ type: "titleRail", title: "Relacionados", items: railItems });
+  }
+  return { type: "SingleChildScrollView", children: [{ type: "Column", padding: 16, gap: 12, children }] };
+}
+
+export async function screenEvent() {
+  return null;
 }
 
 export async function details(ref) {
